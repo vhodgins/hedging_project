@@ -6,6 +6,36 @@ from typing import Tuple
 
 class GreeksComputationMixin:
     # --- delta using helpers ---
+    def _black_scholes_price(
+        self,
+        S: np.ndarray,
+        X: np.ndarray,
+        T: np.ndarray,
+        r: float,
+        q: float,
+        sigma: float,
+        quantity_vec: np.ndarray,
+        is_calls: np.ndarray | None = None,
+    ) -> np.ndarray:
+        S_mat, K_mat, T_safe, call_mask, expired = self._broadcast_inputs(S, X, T, is_calls)
+
+        d1 = self._d1(S_mat, K_mat, T_safe, r, q, sigma)
+        d2 = self._d2(d1, sigma, T_safe)
+        disc_r, disc_q = self._disc_factors(T_safe, r, q)
+
+        call_price = S_mat * disc_q * norm.cdf(d1) - K_mat * disc_r * norm.cdf(d2)
+        put_price  = K_mat * disc_r * norm.cdf(-d2) - S_mat * disc_q * norm.cdf(-d1)
+
+        price_mat = np.where(call_mask, call_price, put_price)
+
+        intrinsic_call = np.maximum(S_mat - K_mat, 0.0)
+        intrinsic_put  = np.maximum(K_mat - S_mat, 0.0)
+        intrinsic = np.where(call_mask, intrinsic_call, intrinsic_put)
+        price_mat = np.where(expired, intrinsic, price_mat)
+
+        qty = np.asarray(quantity_vec, dtype=float)[None, :]
+        return price_mat * qty
+
 
     def _delta(self, S: np.ndarray, X: np.ndarray, T: np.ndarray, 
             r: float, q: float, sigma: float, quantity_vec: np.ndarray, 
@@ -77,7 +107,6 @@ class GreeksComputationMixin:
 
         qty = np.asarray(quantity_vec, dtype=float)[None, :]
         return theta_mat * qty 
-
 
 
 
