@@ -22,12 +22,11 @@ class Option:
     underlying: Stock
     quantity: int = 1
     is_call: bool = True
-    contract_size: int = 100
     
     def __post_init__(self):
         if isinstance(self.maturity, str):
             self.maturity = np.datetime64(self.maturity)
-        self.occ = f"{self.underlying.ticker}{self.maturity.astype("O").strftime("%Y%m%d")}{'C' if self.is_call else 'P'}{self.strike}"
+        self.occ = f"{self.underlying.ticker}{self.maturity.astype('O').strftime('%Y%m%d')}{'C' if self.is_call else 'P'}{self.strike}"
 
     def __repr__(self):
         return f"Option(occ={self.occ}, quantity={self.quantity}, contract_size={self.contract_size})"

@@ -54,7 +54,6 @@ class GreeksComputationMixin:
 
         # scale by quantity and contract size if desired
         qty = np.asarray(quantity_vec, dtype=float)[None, :]     # (1, n_opts)
-        contract_size = getattr(self, "contract_size", 100) if hasattr(self, "contract_size") else 100
         return delta_matrix * qty
         
     def _d2(self, d1: np.ndarray, sigma: float, T_safe: np.ndarray):
@@ -72,19 +71,6 @@ class GreeksComputationMixin:
 
         qty = np.asarray(quantity_vec, dtype=float)[None, :]
         return gamma_mat * qty
-
-    def _vega(self, S: np.ndarray, X: np.ndarray, T: np.ndarray,
-            r: float, q: float, sigma: float, quantity_vec: np.ndarray,
-            is_calls: np.ndarray | None = None) -> np.ndarray:
-        S_mat, K_mat, T_safe, call_mask, expired = self._broadcast_inputs(S, X, T, is_calls)
-        d1 = self._d1(S_mat, K_mat, T_safe, r, q, sigma)
-        _, disc_q = self._disc_factors(T_safe, r, q)
-
-        vega_mat = S_mat * disc_q * norm.pdf(d1) * np.sqrt(T_safe)
-        vega_mat = np.where(expired, 0.0, vega_mat)
-
-        qty = np.asarray(quantity_vec, dtype=float)[None, :]
-        return vega_mat * qty
 
     def _theta(self, S: np.ndarray, X: np.ndarray, T: np.ndarray,
             r: float, q: float, sigma: float, quantity_vec: np.ndarray,
