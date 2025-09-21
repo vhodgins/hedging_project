@@ -1,5 +1,5 @@
 from __future__ import annotations
-from utils.market_objects import Option, Stock
+from utils.market_objects import Option
 import numpy as np
 
 
@@ -9,21 +9,22 @@ class OptionPortfolioMixin:
         self,
         strike: int,
         maturity: str,
-        underlying: Stock,
         quantity: int = 1,
         is_call: bool = True,
     ) -> Option:
         option = Option(
             strike=strike,
             maturity=maturity,
-            underlying=underlying,
+            underlying=self.underlying,
             quantity=quantity,
             is_call=is_call,
         )
         self.option_positions.append(option)
         return option
 
-    def vectorize_options(self) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    def vectorize_options(
+        self,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         options = self.option_positions
         strikes = np.array([option.strike for option in options]).astype(float)
         maturities = np.array([option.maturity for option in options]).astype(

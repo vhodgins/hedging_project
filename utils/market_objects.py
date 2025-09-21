@@ -4,12 +4,19 @@ import numpy as np
 import random
 import string
 
+
 @dataclass
 class Stock:
     dividend_yield: float
     volatility_annualized: float
-    ticker: str = field(default_factory=lambda: ''.join(random.choices(string.ascii_uppercase + string.digits, k=4)))
-    price_history: np.ndarray = field(default_factory=lambda: np.empty((0, 2)), repr=False)
+    ticker: str = field(
+        default_factory=lambda: "".join(
+            random.choices(string.ascii_uppercase + string.digits, k=4)
+        )
+    )
+    price_history: np.ndarray = field(
+        default_factory=lambda: np.empty((0, 2)), repr=False
+    )
 
     def __repr__(self):
         return f"Stock(ticker={self.ticker}, dividend_yield={self.dividend_yield}, volatility_annualized={self.volatility_annualized}, price_history_shape={self.price_history.shape})"
@@ -22,7 +29,7 @@ class Option:
     underlying: Stock
     quantity: int = 1
     is_call: bool = True
-    
+
     def __post_init__(self):
         if isinstance(self.maturity, str):
             self.maturity = np.datetime64(self.maturity)
@@ -30,4 +37,3 @@ class Option:
 
     def __repr__(self):
         return f"Option(occ={self.occ}, quantity={self.quantity}, contract_size={self.contract_size})"
-
