@@ -2,20 +2,23 @@ from __future__ import annotations
 import pandas as pd
 import numpy as np
 from dataclasses import dataclass, field
-from types import SimpleNamespace
 from utils.greeks_computation_mixin import GreeksComputationMixin
 from utils.options_portfolio_mixin import OptionPortfolioMixin
+from utils.risk_engine_mixin import RiskEngineMixin
+from utils.hedge_results import HedgeResults
 from utils.market_objects import Stock, Option
 
+
+
 @dataclass
-class BlackScholesBacktest(GreeksComputationMixin, OptionPortfolioMixin):
+class BlackScholesBacktest(GreeksComputationMixin, OptionPortfolioMixin, RiskEngineMixin):
     underlying: Stock
     risk_free_rate: float = 0.0
     fractional_share_precision: int = 0
     option_positions: list[Option] = field(default_factory=list)
     option_contract_size: int = 100
     days_in_year: float = 365.25 # Seen different conventions, like 252 for bDays, 365 for non leap, etc.
-    results: SimpleNamespace = field(default_factory=SimpleNamespace)
+    results: HedgeResults = field(default_factory=HedgeResults)
 
 
     def run_daily_delta_hedge(self) -> None:
@@ -88,8 +91,10 @@ class BlackScholesBacktest(GreeksComputationMixin, OptionPortfolioMixin):
         op_pnl_df["Cumulative Gamma P&L"] = np.cumsum(op_pnl_df["Gamma Component"])
         op_pnl_df["Cumulative Theta P&L"] = np.cumsum(op_pnl_df["Theta Component"])
         op_pnl_df["Cumulative Residual P&L"] = np.cumsum(op_pnl_df["Residual"])
+        op_pnl_df["Cumulative Attributed P&L"] = np.cumsum(op_pnl_df["Attributed dV"])
         op_pnl_df["Cumulative Option P&L"] = np.cumsum(op_pnl_df["Real dV"])
  
+
         self.results.option_pnl_attribution_cumulative = op_pnl_df
 
 
@@ -120,4 +125,8 @@ class BlackScholesBacktest(GreeksComputationMixin, OptionPortfolioMixin):
         })
         
         self.results.option_info = output_df
+
+
+
+
 

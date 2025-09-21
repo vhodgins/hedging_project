@@ -20,5 +20,5 @@ def load_config(filepath: str) -> tuple[dict, np.ndarray]:
     
     return constants, np_data
 
-
-constants, np_data = load_config('./Marketinfo.xlsx')
+if __name__=="__main__":
+    constants, np_data = load_config('./Marketinfo.xlsx')

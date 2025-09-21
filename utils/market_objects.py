@@ -36,4 +36,4 @@ class Option:
         self.occ = f"{self.underlying.ticker}{self.maturity.astype('O').strftime('%Y%m%d')}{'C' if self.is_call else 'P'}{self.strike}"
 
     def __repr__(self):
-        return f"Option(occ={self.occ}, quantity={self.quantity}, contract_size={self.contract_size})"
+        return f"Option(occ={self.occ}, quantity={self.quantity})"
